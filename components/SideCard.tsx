@@ -1,8 +1,40 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import CallbackModal from './CallbackModal'
+
 interface SideCardProps {
   showCrisisResources: boolean
+  messageCount?: number
+  onConnectToAdvocate?: () => void
 }
 
-export default function SideCard({ showCrisisResources }: SideCardProps) {
+export default function SideCard({ showCrisisResources, messageCount = 0, onConnectToAdvocate }: SideCardProps) {
+  const [showExpanded, setShowExpanded] = useState(false)
+  const [showCallbackModal, setShowCallbackModal] = useState(false)
+
+  // Show expanded view after 3+ messages to avoid overwhelming users
+  useEffect(() => {
+    if (messageCount >= 3) {
+      setShowExpanded(true)
+    }
+  }, [messageCount])
+
+  const handleCrisisAdvocate = () => {
+    if (onConnectToAdvocate) {
+      onConnectToAdvocate()
+    }
+  }
+
+  const handleCallback = () => {
+    setShowCallbackModal(true)
+  }
+
+  const handleAnonymousGuidance = () => {
+    // Show information about anonymous phone guidance
+    alert('Anonymous Phone Guidance allows you to speak with a trained advocate over the phone while maintaining complete anonymity. You can call 800-656-4673 and choose to remain anonymous. The advocate can provide support, information, and guidance without requiring any personal information.')
+  }
+
   const crisisResources = [
     {
       title: 'Emergency Services',
@@ -24,31 +56,10 @@ export default function SideCard({ showCrisisResources }: SideCardProps) {
     },
   ]
 
-  const supportOptions = [
-    {
-      title: 'Talk to a Live Advocate',
-      description: 'Connect with a trained advocate who can provide immediate support and guidance.',
-      action: 'Request Callback',
-    },
-    {
-      title: 'Schedule a Callback',
-      description: 'We\'ll call you back at a time that works for you.',
-      action: 'Schedule',
-    },
-    {
-      title: 'Anonymous Guidance',
-      description: 'Continue chatting here for information and support without sharing personal details.',
-      action: 'Continue Chat',
-    },
-  ]
-
-  return (
-    <div className="bg-white/90 rounded-3xl p-5 shadow-[0_18px_45px_rgba(15,23,42,0.12)] flex flex-col gap-3 self-start">
-      {showCrisisResources ? (
-        <>
-          <h2 className="text-base font-semibold text-gray-900 mb-1">
-            Immediate Support Resources
-          </h2>
+  if (showCrisisResources) {
+    return (
+      <>
+        <div className="flex flex-col gap-3">
           <div className="space-y-3">
             {crisisResources.map((resource, idx) => (
               <div
@@ -73,40 +84,101 @@ export default function SideCard({ showCrisisResources }: SideCardProps) {
               </div>
             ))}
           </div>
-        </>
-      ) : (
-        <>
-          <h2 className="text-base font-semibold text-gray-900 mb-1">
-            Support Options
-          </h2>
-          <div className="space-y-3">
-            {supportOptions.map((option, idx) => (
-              <div
-                key={idx}
-                className="p-3 rounded-xl border border-slate-200 bg-gray-50 hover:bg-blue-50 transition-colors"
-              >
-                <div className="font-semibold text-sm text-gray-900 mb-1">
-                  {option.title}
-                </div>
-                <div className="text-xs text-gray-600 mb-2">
-                  {option.description}
-                </div>
-                <button className="text-xs font-semibold text-blue-600 hover:text-blue-700">
-                  {option.action} →
-                </button>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
+        </div>
+        {showCallbackModal && <CallbackModal onClose={() => setShowCallbackModal(false)} />}
+      </>
+    )
+  }
 
-      <div className="mt-2 pt-3 border-t border-gray-200">
-        <div className="text-xs text-gray-500 leading-relaxed">
-          <strong>Remember:</strong> You are not alone. There are people who want to help. 
-          This prototype is for demonstration purposes only.
+  // Show compact button view initially, expand after 3 messages
+  if (!showExpanded) {
+    return (
+      <>
+        <div className="flex flex-col gap-3">
+          <div className="space-y-2.5">
+            <button
+              onClick={handleCrisisAdvocate}
+              className="w-full bg-blue-600 text-white px-4 py-3 rounded-xl font-semibold text-sm hover:bg-blue-700 transition-all hover:-translate-y-0.5 shadow-md"
+            >
+              Talk to a Crisis Advocate
+            </button>
+            <button
+              onClick={handleCallback}
+              className="w-full bg-white text-gray-900 border-2 border-gray-200 px-4 py-3 rounded-xl font-semibold text-sm hover:bg-gray-50 hover:border-gray-300 transition-all"
+            >
+              Request a Callback
+            </button>
+            <button
+              onClick={handleAnonymousGuidance}
+              className="w-full bg-white text-gray-900 border-2 border-gray-200 px-4 py-3 rounded-xl font-semibold text-sm hover:bg-gray-50 hover:border-gray-300 transition-all"
+            >
+              Anonymous Phone Guidance
+            </button>
+          </div>
+        </div>
+        {showCallbackModal && <CallbackModal onClose={() => setShowCallbackModal(false)} />}
+      </>
+    )
+  }
+
+  // Expanded view with descriptions
+  return (
+    <>
+      <div className="flex flex-col gap-3">
+        <div className="space-y-3">
+          <button
+            onClick={handleCrisisAdvocate}
+            className="w-full text-left p-3 rounded-xl border border-slate-200 bg-gray-50 hover:bg-blue-50 transition-colors"
+          >
+            <div className="font-semibold text-sm text-gray-900 mb-1">
+              Talk to a Crisis Advocate
+            </div>
+            <div className="text-xs text-gray-600 mb-2">
+              Connect with a trained advocate who can provide immediate support and guidance.
+            </div>
+            <div className="text-xs font-semibold text-blue-600">
+              Connect →
+            </div>
+          </button>
+
+          <button
+            onClick={handleCallback}
+            className="w-full text-left p-3 rounded-xl border border-slate-200 bg-gray-50 hover:bg-blue-50 transition-colors"
+          >
+            <div className="font-semibold text-sm text-gray-900 mb-1">
+              Request a Callback
+            </div>
+            <div className="text-xs text-gray-600 mb-2">
+              We'll call you back at a time that works for you.
+            </div>
+            <div className="text-xs font-semibold text-blue-600">
+              Request →
+            </div>
+          </button>
+
+          <button
+            onClick={handleAnonymousGuidance}
+            className="w-full text-left p-3 rounded-xl border border-slate-200 bg-gray-50 hover:bg-blue-50 transition-colors"
+          >
+            <div className="font-semibold text-sm text-gray-900 mb-1">
+              Anonymous Phone Guidance
+            </div>
+            <div className="text-xs text-gray-600 mb-2">
+              Get guidance over the phone while maintaining complete anonymity.
+            </div>
+            <div className="text-xs font-semibold text-blue-600">
+              Learn More →
+            </div>
+          </button>
+        </div>
+
+        <div className="mt-2 pt-3 border-t border-gray-200">
+          <div className="text-xs text-gray-500 leading-relaxed">
+            <strong>Remember:</strong> You are not alone. There are people who want to help.
+          </div>
         </div>
       </div>
-    </div>
+      {showCallbackModal && <CallbackModal onClose={() => setShowCallbackModal(false)} />}
+    </>
   )
 }
-

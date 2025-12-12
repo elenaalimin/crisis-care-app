@@ -7,6 +7,21 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: [
+          '"Segoe UI"',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'Roboto',
+          'Oxygen',
+          'Ubuntu',
+          'Cantarell',
+          'Fira Sans',
+          'Droid Sans',
+          '"Helvetica Neue"',
+          'sans-serif',
+        ],
+      },
       colors: {
         primary: {
           50: '#e5edff',

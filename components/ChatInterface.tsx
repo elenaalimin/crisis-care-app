@@ -8,9 +8,10 @@ interface ChatInterfaceProps {
   messages: Message[]
   onNewMessage: (message: Message) => void
   onCrisisDetected: () => void
+  isLiveChat?: boolean
 }
 
-export default function ChatInterface({ messages, onNewMessage, onCrisisDetected }: ChatInterfaceProps) {
+export default function ChatInterface({ messages, onNewMessage, onCrisisDetected, isLiveChat = false }: ChatInterfaceProps) {
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -40,41 +41,70 @@ export default function ChatInterface({ messages, onNewMessage, onCrisisDetected
     setInput('')
     setIsLoading(true)
 
-    // Simulate API delay for realism
-    await simulateDelay(800 + Math.random() * 400)
-
-    try {
-      // Generate mock AI response
-      const response = generateMockResponse([
-        ...messages.map(m => ({ role: m.role, content: m.content })),
-        { role: 'user', content: currentInput }
-      ])
+    // In live chat mode, don't auto-generate responses (advocate will respond)
+    // For demo purposes, we'll simulate advocate responses
+    if (isLiveChat) {
+      // Simulate longer delay for human advocate (2-4 seconds)
+      await simulateDelay(2000 + Math.random() * 2000)
       
-      const assistantMessage: Message = {
+      // Generate human-like advocate response
+      const advocateResponses = [
+        "I hear you, and I want you to know that what you're sharing matters. Can you tell me more about how you're feeling right now?",
+        "Thank you for trusting me with this. You're in a safe space here. What would be most helpful for you right now?",
+        "I'm here with you. Take your time - there's no rush. What would you like to talk about?",
+        "I understand this is difficult. You're showing a lot of strength by reaching out. How can I best support you?",
+      ]
+      
+      const randomResponse = advocateResponses[Math.floor(Math.random() * advocateResponses.length)]
+      
+      const advocateMessage: Message = {
         id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: response.content,
+        role: 'advocate',
+        content: randomResponse,
         timestamp: new Date(),
       }
+      
+      onNewMessage(advocateMessage)
+    } else {
+      // Regular AI chat mode
+      await simulateDelay(800 + Math.random() * 400)
 
-      onNewMessage(assistantMessage)
+      try {
+        // Generate mock AI response (filter out advocate messages for AI processing)
+        const aiMessages = messages
+          .filter(m => m.role !== 'advocate')
+          .map(m => ({ role: m.role as 'user' | 'assistant', content: m.content }))
+        const response = generateMockResponse([
+          ...aiMessages,
+          { role: 'user' as const, content: currentInput }
+        ])
+        
+        const assistantMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: response.content,
+          timestamp: new Date(),
+        }
 
-      // Check for crisis indicators
-      if (response.isCrisis || response.requiresEscalation) {
-        onCrisisDetected()
+        onNewMessage(assistantMessage)
+
+        // Check for crisis indicators
+        if (response.isCrisis || response.requiresEscalation) {
+          onCrisisDetected()
+        }
+      } catch (error) {
+        console.error('Error generating response:', error)
+        const errorMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: 'I apologize, but I\'m having trouble right now. Please know that you are not alone. If you\'re in immediate danger, please call 911 or your local emergency services. For support, you can reach the National Sexual Assault Hotline at 800-656-4673.',
+          timestamp: new Date(),
+        }
+        onNewMessage(errorMessage)
       }
-    } catch (error) {
-      console.error('Error generating response:', error)
-      const errorMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: 'I apologize, but I\'m having trouble right now. Please know that you are not alone. If you\'re in immediate danger, please call 911 or your local emergency services. For support, you can reach the National Sexual Assault Hotline at 800-656-4673.',
-        timestamp: new Date(),
-      }
-      onNewMessage(errorMessage)
-    } finally {
-      setIsLoading(false)
     }
+    
+    setIsLoading(false)
   }
 
   const quickActions = [
@@ -89,28 +119,50 @@ export default function ChatInterface({ messages, onNewMessage, onCrisisDetected
   }
 
   return (
-    <div className="mt-2.5 bg-[#f3f4ff] rounded-2xl p-3 max-h-[440px] flex flex-col">
+    <div className="bg-[#f3f4ff] rounded-2xl p-3 max-h-[600px] flex flex-col overflow-hidden shadow-[0_18px_45px_rgba(15,23,42,0.12)]">
       {/* Chat Header */}
       <div className="flex items-center gap-2 pb-2 border-b border-slate-300/30 mb-2.5">
-        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-cyan-300 via-cyan-400 to-gray-900 flex items-center justify-center text-white text-sm font-bold">
-          AI
-        </div>
-        <div>
-          <div className="text-xs font-semibold text-gray-900">crAIsis care Assistant</div>
-          <div className="text-[11px] text-gray-500">Trauma-informed support</div>
-        </div>
+        {isLiveChat ? (
+          <>
+            <div className="w-7 h-7 rounded-full bg-green-500 flex items-center justify-center text-white">
+              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div>
+              <div className="text-xs font-semibold text-gray-900 flex items-center gap-1.5">
+                Live Advocate
+                <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+              </div>
+              <div className="text-[11px] text-gray-500">Connected • Confidential support</div>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-cyan-300 via-cyan-400 to-gray-900 flex items-center justify-center text-white text-sm font-bold">
+              AI
+            </div>
+            <div>
+              <div className="text-xs font-semibold text-gray-900 flex items-center gap-1.5">
+                crAIsis care Assistant
+                <span className="text-[10px] font-normal text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded">Automated Assistant</span>
+              </div>
+              <div className="text-[11px] text-gray-500">Trauma-informed support</div>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Messages */}
       <div
         ref={chatContainerRef}
-        className="flex-1 overflow-y-auto flex flex-col gap-2 text-sm mb-2 chat-card"
+        className="flex-1 overflow-y-auto flex flex-col gap-2.5 text-sm mb-2 chat-card min-h-0"
       >
         {messages.length === 0 && (
-          <div className="text-sm text-gray-600 space-y-2">
-            <div className="bg-white rounded-xl p-3 border-l-4 border-blue-500">
-              <p className="font-semibold mb-1">Welcome. I'm here to listen.</p>
-              <p className="text-xs text-gray-600">
+          <div className="text-sm space-y-2">
+            <div className="bg-white rounded-xl rounded-bl-sm p-4 border-l-4 border-blue-500 max-w-[85%] self-start">
+              <p className="font-semibold mb-1.5 text-gray-900 leading-relaxed">Welcome. I'm here to listen.</p>
+              <p className="text-xs text-gray-600 leading-relaxed break-words">
                 You can share as much or as little as you're comfortable with. 
                 I'm here to help you find the support you need.
               </p>
@@ -121,19 +173,21 @@ export default function ChatInterface({ messages, onNewMessage, onCrisisDetected
         {messages.map((message) => (
           <div
             key={message.id}
-            className={`max-w-[90%] px-3 py-2 rounded-xl text-sm leading-relaxed ${
+            className={`max-w-[85%] px-4 py-2.5 rounded-xl text-sm leading-relaxed ${
               message.role === 'user'
                 ? 'bg-blue-600 text-gray-50 self-end rounded-br-sm'
-                : 'bg-white self-start rounded-bl-sm'
+                : message.role === 'advocate'
+                ? 'bg-green-50 border border-green-200 text-gray-900 self-start rounded-bl-sm'
+                : 'bg-white text-gray-900 self-start rounded-bl-sm'
             }`}
           >
-            {message.content}
+            <p className="whitespace-pre-wrap break-words m-0">{message.content}</p>
           </div>
         ))}
 
         {isLoading && (
-          <div className="bg-white self-start rounded-xl rounded-bl-sm px-3 py-2 max-w-[90%]">
-            <div className="flex gap-1">
+          <div className="bg-white self-start rounded-xl rounded-bl-sm px-4 py-3 max-w-[85%]">
+            <div className="flex gap-1.5 items-center">
               <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
               <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
               <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
@@ -179,7 +233,7 @@ export default function ChatInterface({ messages, onNewMessage, onCrisisDetected
           </button>
         </div>
         <p className="text-[11px] text-gray-500 mt-1.5">
-          Your conversation is private and not stored. This is a prototype for demonstration purposes.
+          Your conversation is completely private and anonymous. Nothing is stored or shared.
         </p>
       </form>
     </div>

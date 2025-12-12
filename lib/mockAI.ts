@@ -1,5 +1,5 @@
 interface Message {
-  role: 'user' | 'assistant'
+  role: 'user' | 'assistant' | 'advocate'
   content: string
 }
 
@@ -9,17 +9,17 @@ interface AIResponse {
   requiresEscalation?: boolean
 }
 
-// Trauma-informed response templates
+// Trauma-informed response templates - friendly, safe space, anonymous
 const responseTemplates = {
   greeting: [
-    "I'm here to listen and support you. You're not alone in this. How can I help you today?",
-    "Thank you for reaching out. I'm here to provide support and help you find the resources you need. What would be most helpful right now?",
-    "I'm glad you're here. You can share as much or as little as you're comfortable with. How can I support you?",
+    "Hi there. I'm here to listen, and this is a completely safe and anonymous space. You can share as much or as little as you'd like. What brings you here today?",
+    "Welcome. This is a confidential space where you can talk freely. Nothing you share will be stored or shared. How can I support you right now?",
+    "Hello. I'm glad you're here. This is your space, and you're in control. You can share what feels comfortable, and everything stays completely private. What would be most helpful for you?",
   ],
   immediateHelp: [
-    "I hear that you need immediate help. Your safety is the most important thing right now. Are you in immediate danger? If so, please call 911 or your local emergency services right away. I can also help connect you with crisis resources.",
-    "I understand you need help right now. If you're in immediate danger, please call 911. For 24/7 support, you can reach the National Sexual Assault Hotline at 800-656-4673. I'm here to help you figure out what you need.",
-    "Your safety matters. If you're in immediate danger, please call 911. I'm here to help you access the support you need. What feels most urgent right now?",
+    "I hear you need help right now, and I want you to know you're in a safe space. Your safety is the most important thing. If you're in immediate danger, please call 911. I'm here to help you figure out what you need, and everything you share stays completely anonymous.",
+    "Thank you for reaching out. This is a safe space, and you can share what feels comfortable. If you're in immediate danger, please call 911. For 24/7 support, you can reach the National Sexual Assault Hotline at 800-656-4673. What feels most urgent for you right now?",
+    "I'm here with you. This is a confidential space where you can talk freely. If you're in immediate danger, please call 911. Otherwise, I'm here to help you figure out what you need. What would be most helpful?",
   ],
   talkToSomeone: [
     "It's completely understandable that you want to talk to someone. You have options: you can speak with a trained advocate through the National Sexual Assault Hotline at 800-656-4673, or we can continue talking here. What feels right for you?",
@@ -47,10 +47,10 @@ const responseTemplates = {
     "If you're in immediate danger, please call 911. For support right now, you can reach the National Sexual Assault Hotline at 800-656-4673 (24/7) or text HOME to 741741. There are people who want to help you.",
   ],
   general: [
-    "I'm here to listen. Can you tell me more about what you're experiencing or what you need right now?",
-    "Thank you for sharing that. How can I best support you right now?",
-    "I hear you. What would be most helpful for you in this moment?",
-    "You're not alone in this. I'm here to help you figure out what you need and connect you with resources.",
+    "I'm here to listen, and this is a safe space. Can you tell me more about what you're experiencing or what you need right now? Everything you share stays completely private.",
+    "Thank you for sharing that with me. This is your space, and you're in control. How can I best support you right now?",
+    "I hear you, and I want you to know this is a confidential space. What would be most helpful for you in this moment?",
+    "You're not alone in this. This is a safe, anonymous space where you can talk freely. I'm here to help you figure out what you need.",
   ],
 }
 
